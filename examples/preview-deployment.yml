@@ -1,0 +1,36 @@
+name: Pre-launch check
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prelaunch-${{ github.event.deployment.id }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check preview deployment
+        id: check
+        uses: davonwil3/launchqa-prelaunch-check@v1
+        with:
+          url: ${{ github.event.deployment_status.environment_url }}
+          confirm-permission: 'true'
+          mode: preview
+          json-output: prelaunch-report.json
+
+      - name: Save report
+        if: always() && steps.check.outputs.report-path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: prelaunch-report
+          path: prelaunch-report.json
+          if-no-files-found: ignore
