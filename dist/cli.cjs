@@ -55102,6 +55102,22 @@ async function closeContextSafely(context, deadline) {
     ]).catch(() => void 0);
   });
 }
+async function continueRoute(route) {
+  try {
+    await route.continue();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes("Route is already handled")) throw error;
+  }
+}
+async function abortRoute(route, reason = "blockedbyclient") {
+  try {
+    await route.abort(reason);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes("Route is already handled")) throw error;
+  }
+}
 async function installReadOnlyGuards(context, input, blocked2) {
   await context.addInitScript(() => {
     document.addEventListener(
@@ -55131,7 +55147,7 @@ async function installReadOnlyGuards(context, input, blocked2) {
     });
     if (skipped || shouldAbortScanRequest(url, resourceType)) {
       blocked2.add(url);
-      await route.abort("blockedbyclient");
+      await abortRoute(route);
       return;
     }
     if (method !== "GET" && method !== "HEAD") {
@@ -55140,16 +55156,16 @@ async function installReadOnlyGuards(context, input, blocked2) {
         process.stderr.write(`LaunchQA: blocked ${method} ${url} (read-only scan)
 `);
       }
-      await route.abort("blockedbyclient");
+      await abortRoute(route);
       return;
     }
     if (isDeniedNavigationUrl(url, input.denyFragments ?? [])) {
       blocked2.add(url);
-      await route.abort("blockedbyclient");
+      await abortRoute(route);
       return;
     }
     if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith("about:")) {
-      await route.continue();
+      await continueRoute(route);
       return;
     }
     const verdict = evaluateUrl(url, {
@@ -55158,10 +55174,10 @@ async function installReadOnlyGuards(context, input, blocked2) {
     });
     if (!verdict.ok) {
       blocked2.add(url);
-      await route.abort("blockedbyclient");
+      await abortRoute(route);
       return;
     }
-    await route.continue();
+    await continueRoute(route);
   });
 }
 async function captureOne(input) {

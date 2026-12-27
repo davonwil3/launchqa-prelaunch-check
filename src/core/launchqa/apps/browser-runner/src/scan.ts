@@ -1,5 +1,13 @@
 import { promises as fs } from "node:fs";
-import { chromium, type Browser, type BrowserContext, type BrowserServer, type Page, type Response } from "playwright";
+import {
+  chromium,
+  type Browser,
+  type BrowserContext,
+  type BrowserServer,
+  type Page,
+  type Response,
+  type Route,
+} from "playwright";
 import { policyDocumentSchema, type PolicyDocument } from "../../../packages/contracts/src/index";
 import type {
   PublicPageCapture,
@@ -761,6 +769,24 @@ async function closeContextSafely(
   });
 }
 
+async function continueRoute(route: Route): Promise<void> {
+  try {
+    await route.continue();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes("Route is already handled")) throw error;
+  }
+}
+
+async function abortRoute(route: Route, reason: "blockedbyclient" = "blockedbyclient"): Promise<void> {
+  try {
+    await route.abort(reason);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes("Route is already handled")) throw error;
+  }
+}
+
 async function installReadOnlyGuards(
   context: BrowserContext,
   input: { pageUrl: string; policy: PolicyDocument; denyFragments?: string[] },
@@ -795,7 +821,7 @@ async function installReadOnlyGuards(
     });
     if (skipped || shouldAbortScanRequest(url, resourceType)) {
       blocked.add(url);
-      await route.abort("blockedbyclient");
+      await abortRoute(route);
       return;
     }
     if (method !== "GET" && method !== "HEAD") {
@@ -803,16 +829,16 @@ async function installReadOnlyGuards(
       if (process.env.LAUNCHQA_LOG_READ_ONLY === "1") {
         process.stderr.write(`LaunchQA: blocked ${method} ${url} (read-only scan)\n`);
       }
-      await route.abort("blockedbyclient");
+      await abortRoute(route);
       return;
     }
     if (isDeniedNavigationUrl(url, input.denyFragments ?? [])) {
       blocked.add(url);
-      await route.abort("blockedbyclient");
+      await abortRoute(route);
       return;
     }
     if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith("about:")) {
-      await route.continue();
+      await continueRoute(route);
       return;
     }
     const verdict = evaluateUrl(url, {
@@ -821,10 +847,10 @@ async function installReadOnlyGuards(
     });
     if (!verdict.ok) {
       blocked.add(url);
-      await route.abort("blockedbyclient");
+      await abortRoute(route);
       return;
     }
-    await route.continue();
+    await continueRoute(route);
   });
 }
 
