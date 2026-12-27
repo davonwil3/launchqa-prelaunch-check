@@ -35,14 +35,14 @@ npx launchqa-prelaunch-check https://example.com --confirm-permission
 
 Critical and high findings count as errors; medium and low findings count as warnings. These align with the [free web report](https://launchqa.io/tools/pre-launch-website-check?utm_source=github&utm_medium=referral&utm_campaign=prelaunch-action) "needs fixing" and "worth a look" labels.
 
-| Check ID | What it checks | Severity |
+| Check ID | What it checks | Level |
 | --- | --- | --- |
-| `broken_links` | Up to 40 unique same-origin links from desktop captures; follows redirects and retries once. Only HTTP 404, 410, and 5xx on the final same-origin URL count as broken (other statuses and external URLs are not failed). Stops after 18 seconds. | Error when broken |
+| `broken_links` | Up to 40 unique same-origin links from desktop captures; follows redirects and retries once. Only HTTP 404, 410, and 5xx on the final same-origin URL count as broken (other statuses and external URLs are not reported). Stops after 18 seconds. | Warning for 404 or 410; error for 5xx |
 | `title` | Missing or empty page title. | Error |
-| `noindex` | `noindex` or `none` in meta robots, meta googlebot, or X-Robots-Tag. Fails only on pages your scan discovers as indexable (not utility paths like `/404` or preview hosts). Skipped on login, signup, and account pages. | Error on indexable pages; otherwise warning |
+| `noindex` | `noindex` or `none` in meta robots, meta googlebot, or X-Robots-Tag. Reported only on indexable pages the scan planned to visit (linked or from sitemaps, not preview hosts or utility paths such as `/404`). Not emitted on login, signup, or account pages. | Warning on indexable pages; omitted elsewhere |
 | `console` | Browser console errors (up to 8 distinct errors per page, excluding ignored patterns). | Error |
-| `request` | Failed network requests during page load (up to 12 per page). | HTTP below 500 warning; 5xx or no response error; screenshot timeout warning |
-| `robots_site` | Whole-site block: `User-agent: *` with `Disallow: /` in robots.txt. | Error when present |
+| `request` | Failed network requests during page load (up to 12 per page). | HTTP status below 500 (including 401, 403, 429, and 999) warning; 5xx or no response error; screenshot timeout warning |
+| `robots_site` | Whole-site block: `User-agent: *` with `Disallow: /` in robots.txt. | Warning when present |
 | `https_redirect` | HTTP version of the host redirects to HTTPS within two hops. | Error |
 | `meta_description` | Missing or empty meta description. | Warning |
 | `canonical` | Canonical missing, pointing at staging/preview/local host, or another host. Missing canonicals are not flagged on login and account pages. | Staging or local canonical error; others warning |
@@ -144,11 +144,11 @@ npx launchqa-prelaunch-check install-browser
 npx launchqa-prelaunch-check --help
 ```
 
-Options match the Action: `--mode`, `--fail-on`, `--always-fail`, `--ignore`, `--max-pages`, `--timeout-seconds`, `--fail-on-incomplete`, `--json <path|->`.
+Same options as the Action except: `install-browser` defaults to `false` on the CLI (use `install-browser` subcommand or `--install-browser auto`); the Action default is `auto`. Add `--no-fail-on-incomplete` to turn off `fail-on-incomplete`. Other flags: `--mode`, `--fail-on`, `--always-fail`, `--ignore`, `--max-pages`, `--timeout-seconds`, `--fail-on-incomplete`, `--json <path|->`.
 
 `--json -` writes only JSON to stdout; progress goes to stderr.
 
-If Chromium is missing, the CLI prints the install command and exits 2. It does not download a browser unless you run `install-browser`.
+If Chromium is missing, the CLI prints the install command and exits 2. It does not download a browser unless you run `install-browser` or pass `--install-browser auto`.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -157,7 +157,7 @@ If Chromium is missing, the CLI prints the install command and exits 2. It does 
 | 2 | Input or execution error |
 | 130 | Interrupted (Ctrl+C) |
 
-Requires Node 22 or 24. No account, API key, or telemetry.
+Requires Node.js 18 or newer (see `engines` in package.json). The bundled GitHub Action runs on Node 20 (`runs.using` in action.yml). No account, API key, or telemetry.
 
 ## Limits and troubleshooting
 
@@ -169,7 +169,7 @@ Requires Node 22 or 24. No account, API key, or telemetry.
 | Protected previews | Vercel Deployment Protection and password gates block the scan. Fix public access or run manually against an open URL. |
 | Chromium | First install downloads browser binaries. On self-hosted Linux runners, system packages may be needed for Playwright. Ubuntu on GitHub-hosted runners is the primary tested platform. |
 | Partial scans | Increase `timeout-seconds` or lower `max-pages`. Set `fail-on-incomplete: false` to gate on findings only. |
-| DNS | Hostname resolution may use local DNS and, when no public address is returned, fall back to Google Public DNS (8.8.8.8). |
+| DNS | Hostname resolution uses the system resolver first; when that yields no public address, it falls back to Google Public DNS over HTTPS (`dns.google`). |
 
 ## Privacy
 
@@ -180,10 +180,9 @@ Scans run on your machine or GitHub runner. URLs, findings, and reports are not 
 - [Free pre-launch website check](https://launchqa.io/tools/pre-launch-website-check?utm_source=github&utm_medium=referral&utm_campaign=prelaunch-action) in the browser
 - [Noindex checker](https://launchqa.io/tools/noindex-checker?utm_source=github&utm_medium=referral&utm_campaign=prelaunch-action)
 - [Canonical checker](https://launchqa.io/tools/canonical-checker?utm_source=github&utm_medium=referral&utm_campaign=prelaunch-action)
-- [Contact form tester](https://launchqa.io/tools/contact-form-tester?utm_source=github&utm_medium=referral&utm_campaign=prelaunch-action)
-- [LaunchQA](https://launchqa.io/?utm_source=github&utm_medium=referral&utm_campaign=prelaunch-action): AI QA for agencies and developers, currently in early access
+- [LaunchQA](https://launchqa.io/?utm_source=github&utm_medium=referral&utm_campaign=prelaunch-action)
 
-Standalone SEO and form tools go deeper on single pages than this multi-page scan.
+Standalone SEO tools go deeper on single pages than this multi-page scan.
 
 ## Optional badge
 
