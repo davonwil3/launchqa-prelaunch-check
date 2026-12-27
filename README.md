@@ -37,12 +37,12 @@ Critical and high findings count as errors; medium and low findings count as war
 
 | Check ID | What it checks | Severity |
 | --- | --- | --- |
-| `broken_links` | Up to 40 unique same-origin links from desktop captures. HEAD requests; HTTP 400+ is broken. Stops after 18 seconds. External links are not checked. | 4xx warning, 5xx error |
+| `broken_links` | Up to 40 unique same-origin links from desktop captures; follows redirects and retries once. Only HTTP 404, 410, and 5xx on the final same-origin URL count as broken (other statuses and external URLs are not failed). Stops after 18 seconds. | Error when broken |
 | `title` | Missing or empty page title. | Error |
-| `noindex` | `noindex` or `none` in meta robots, meta googlebot, or X-Robots-Tag. Skipped on login, signup, and account pages. | Warning |
+| `noindex` | `noindex` or `none` in meta robots, meta googlebot, or X-Robots-Tag. Fails only on pages your scan discovers as indexable (not utility paths like `/404` or preview hosts). Skipped on login, signup, and account pages. | Error on indexable pages; otherwise warning |
 | `console` | Browser console errors (up to 8 distinct errors per page, excluding ignored patterns). | Error |
 | `request` | Failed network requests during page load (up to 12 per page). | HTTP below 500 warning; 5xx or no response error; screenshot timeout warning |
-| `robots_site` | robots.txt has `Disallow: /` for all crawlers. | Warning |
+| `robots_site` | Whole-site block: `User-agent: *` with `Disallow: /` in robots.txt. | Error when present |
 | `https_redirect` | HTTP version of the host redirects to HTTPS within two hops. | Error |
 | `meta_description` | Missing or empty meta description. | Warning |
 | `canonical` | Canonical missing, pointing at staging/preview/local host, or another host. Missing canonicals are not flagged on login and account pages. | Staging or local canonical error; others warning |

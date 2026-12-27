@@ -1,0 +1,72 @@
+name: LaunchQA Pre-Launch Website Check
+description: Check up to 10 pages of a website before launch for noindex tags, broken links, canonical problems and browser errors.
+author: Davon Wilson
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  url:
+    description: Public HTTPS URL to check.
+    required: true
+  confirm-permission:
+    description: Must be "true". Confirms you own or manage the site.
+    required: true
+    default: "false"
+  mode:
+    description: "production or preview (preview relaxes noindex and production-canonical rules)."
+    required: false
+    default: production
+  fail-on:
+    description: errors, warnings, or none.
+    required: false
+    default: errors
+  always-fail:
+    description: Comma-separated check IDs that fail the build regardless of severity. Empty string disables.
+    required: false
+    default: noindex,robots_site,broken_links
+  ignore:
+    description: Comma-separated check IDs that are reported but never fail the build.
+    required: false
+    default: ""
+  max-pages:
+    description: Integer from 1 to 10.
+    required: false
+    default: "10"
+  timeout-seconds:
+    description: Integer from 30 to 600.
+    required: false
+    default: "120"
+  fail-on-incomplete:
+    description: Fail when the scan is partial or zero pages were checked.
+    required: false
+    default: "true"
+  json-output:
+    description: Path for a JSON report file.
+    required: false
+    default: ""
+  install-browser:
+    description: auto installs Chromium if missing; false fails with install instructions.
+    required: false
+    default: auto
+  summary:
+    description: Write the GitHub job summary.
+    required: false
+    default: "true"
+outputs:
+  result:
+    description: passed, failed, or error
+  pages-checked:
+    description: Number of pages scanned
+  error-count:
+    description: Error-level findings (including ignored)
+  warning-count:
+    description: Warning-level findings (including ignored)
+  failing-count:
+    description: Findings that caused the build to fail
+  partial:
+    description: "true or false"
+  report-path:
+    description: Path to the JSON report, or empty
+runs:
+  using: node20
+  main: dist/action.cjs
