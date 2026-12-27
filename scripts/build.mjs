@@ -1,5 +1,4 @@
 import * as esbuild from "esbuild";
-import { writeFileSync } from "node:fs";
 
 const banner = {
   js: "/*! launchqa-prelaunch-check - MIT - https://github.com/davonwil3/launchqa-prelaunch-check */",
@@ -30,5 +29,3 @@ await esbuild.build({
     js: "#!/usr/bin/env node",
   },
 });
-
-writeFileSync("dist/.gitkeep-commit", new Date().toISOString());
