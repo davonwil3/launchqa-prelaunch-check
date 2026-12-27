@@ -21,11 +21,14 @@ await esbuild.build({
   outfile: "dist/action.cjs",
 });
 
+const licenseBanner =
+  "/*! launchqa-prelaunch-check - MIT - https://github.com/davonwil3/launchqa-prelaunch-check */";
+
 await esbuild.build({
   ...shared,
   entryPoints: ["src/cli.ts"],
   outfile: "dist/cli.cjs",
   banner: {
-    js: "#!/usr/bin/env node",
+    js: `#!/usr/bin/env node\n${licenseBanner}`,
   },
 });
