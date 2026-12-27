@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-#!/usr/bin/env node
+/*! launchqa-prelaunch-check - MIT - https://github.com/davonwil3/launchqa-prelaunch-check */
 "use strict";
 var __create = Object.create;
 var __defProp = Object.defineProperty;

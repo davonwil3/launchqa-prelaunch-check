@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { parseRunOptions, OptionsError } from "./prelaunch/options.js";
 import { runCheckFlow, runCheckFlowWithExecutionError } from "./run-check.js";
