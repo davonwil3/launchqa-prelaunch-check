@@ -2,6 +2,7 @@
 
 [![Checked with LaunchQA](https://img.shields.io/badge/checked%20with-LaunchQA-blue)](https://launchqa.io/tools/pre-launch-website-check?utm_source=github&utm_medium=referral&utm_campaign=prelaunch-action)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
 
 Check a website before launch for leftover noindex tags, broken links, wrong canonicals, console errors, and mobile layout problems. Run it in GitHub Actions after a deploy or from your terminal with npx. It checks up to 10 pages and needs no LaunchQA account.
 
