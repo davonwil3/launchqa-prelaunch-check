@@ -1,0 +1,72 @@
+{
+  "name": "launchqa-prelaunch-check",
+  "version": "1.0.0",
+  "description": "Pre-launch website check for noindex tags, broken links, canonical problems, browser errors and mobile layout issues.",
+  "type": "module",
+  "bin": {
+    "launchqa-prelaunch-check": "dist/cli.cjs"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:acceptance": "node --import tsx --test tests/acceptance/*.test.ts",
+    "check:dist": "node scripts/check-dist.mjs",
+    "prepare-readme-npm": "node scripts/prepare-readme-npm.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "author": "Davon Wilson",
+  "homepage": "https://launchqa.io/tools/pre-launch-website-check?utm_source=github&utm_medium=referral&utm_campaign=prelaunch-action",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davonwil3/launchqa-prelaunch-check.git"
+  },
+  "bugs": {
+    "url": "https://github.com/davonwil3/launchqa-prelaunch-check/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "pre-launch",
+    "prelaunch",
+    "website-launch-checklist",
+    "website-testing",
+    "website-qa",
+    "qa",
+    "seo",
+    "technical-seo",
+    "noindex",
+    "canonical",
+    "broken-links",
+    "mixed-content",
+    "playwright",
+    "github-actions",
+    "ci",
+    "cli",
+    "launchqa"
+  ],
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "1.65.2",
+    "parse5": "^8.0.0",
+    "tldts": "^7.6.8",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.3"
+  }
+}
