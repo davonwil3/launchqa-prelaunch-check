@@ -11,7 +11,11 @@ const MARKETING_SITES = [
   { name: "vercel.com", url: "https://vercel.com" },
 ] as const;
 
-describe("marketing site CLI acceptance", { timeout: 600_000, skip: !LIVE }, () => {
+describe("marketing site CLI acceptance", {
+  timeout: 600_000,
+  skip: !LIVE,
+  concurrency: 1,
+}, () => {
   for (const site of MARKETING_SITES) {
     it(`${site.name} exits 0 with zero build failures (max 10 pages)`, async () => {
       const options = parseRunOptions({
