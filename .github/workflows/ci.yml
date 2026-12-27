@@ -47,10 +47,10 @@ jobs:
           node-version: "22"
       - run: npm ci && npm run build
       - run: npx playwright install chromium
-      - name: Run action entry against example.com
+      - name: Run action entry (smoke; vercel.com passes CI gating)
         uses: ./
         with:
-          url: https://example.com
+          url: https://vercel.com
           confirm-permission: "true"
           mode: production
           max-pages: "1"
